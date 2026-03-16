@@ -1,51 +1,51 @@
 import java.util.*;
 
-// Интерполяционный полином Ньютона
 public class InterpolatingPolynomial extends Polynomial {
     private final List<Double> xValues;
     private final List<Double> yValues;
+    private Polynomial cachedPolynomial;
 
-    // Конструктор по умолчанию
     public InterpolatingPolynomial() {
+        super();
         this.xValues = new ArrayList<>();
         this.yValues = new ArrayList<>();
+        this.cachedPolynomial = new Polynomial();
     }
 
-    // Конструктор с коллекцией точек
     public InterpolatingPolynomial(List<Double> xValues, List<Double> yValues) {
-        if (xValues.size() != yValues.size())
+        super();
+        if (xValues.size() != yValues.size()) {
             throw new IllegalArgumentException("Размеры списков не совпадают");
+        }
         this.xValues = new ArrayList<>(xValues);
         this.yValues = new ArrayList<>(yValues);
+        rebuildPolynomial();
     }
 
-    // Получить копию списка x-значений точек
     public List<Double> getPoints() {
         return new ArrayList<>(xValues);
     }
 
-    // Получить копию списка y-значений точек
     public List<Double> getYValues() {
         return new ArrayList<>(yValues);
     }
 
-    // Добавить точку и пересчитать полином
     public void addPoint(double x, double y) {
         xValues.add(x);
         yValues.add(y);
+        rebuildPolynomial();
     }
 
-    // Удалить точку по x-значению
     public void removePoint(double x) {
         int index = xValues.indexOf(x);
         if (index != -1) {
             xValues.remove(index);
             yValues.remove(index);
+            rebuildPolynomial();
         }
     }
 
-    // Вычисление таблицы разделённых разностей
-    private double[][] calculateDividedDifferences() {
+    private double[][] calculateDividedDifferences() {//таблица для ньютона
         int n = xValues.size();
         if (n == 0) return new double[0][0];
 
@@ -53,28 +53,45 @@ public class InterpolatingPolynomial extends Polynomial {
         for (int i = 0; i < n; i++) {
             table[i][0] = yValues.get(i);
         }
+
         for (int j = 1; j < n; j++) {
             for (int i = 0; i < n - j; i++) {
                 table[i][j] = (table[i + 1][j - 1] - table[i][j - 1])
                         / (xValues.get(i + j) - xValues.get(i));
             }
         }
+
         return table;
     }
 
-    // Вычислить значение интерполяционного полинома в точке x
-    public double interpolate(double x) {
-        if (xValues.isEmpty())
-            throw new IllegalStateException("Нет точек для интерполяции");
+    private void rebuildPolynomial() {
+        if (xValues.isEmpty()) {
+            cachedPolynomial = new Polynomial();
+            return;
+        }
 
         double[][] table = calculateDividedDifferences();
-        double result = table[0][0];
-        double term = 1.0;
+
+        Polynomial result = new Polynomial(table[0][0]); // a0
+        Polynomial factor = new Polynomial(1.0);         // 1
+
         for (int i = 1; i < xValues.size(); i++) {
-            term *= (x - xValues.get(i - 1));
-            result += table[0][i] * term;
+            factor = factor.times(new Polynomial(-xValues.get(i - 1), 1.0)); // (x - x_{i-1})
+            result = result.plus(factor.times(table[0][i]));
         }
-        return result;
+
+        cachedPolynomial = result;
+    }
+
+    public double interpolate(double x) {
+        if (xValues.isEmpty()) {
+            throw new IllegalStateException("Нет точек для интерполяции");
+        }
+        return cachedPolynomial.calc(x);
+    }
+
+    public Polynomial getPolynomial() {
+        return new Polynomial(cachedPolynomial.getCoefficients());
     }
 
     public int getPointCount() {

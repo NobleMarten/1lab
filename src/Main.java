@@ -33,50 +33,56 @@ public class Main {
         lagrange.addPoint(3, 5);
         System.out.println("Значение в x=2.5: " + lagrange.interpolate(2.5));
 
-        // ===== Замеры времени =====
+        // ===== time =====
         System.out.println("\n=== Замеры времени ===");
-        int degree = 15;    // степень полинома (количество точек)
-        int count = 5000;   // сколько полиномов строить
+        int degree = 300;
+        int count = 1;
 
         System.out.println("Степень полинома: " + degree);
         System.out.println("Количество полиномов: " + count);
 
-        // Подготовим точки
+
         List<Double> xs = new ArrayList<>();
         List<Double> ys = new ArrayList<>();
         for (int i = 0; i <= degree; i++) {
             xs.add((double) i);
-            ys.add(Math.sin(i)); // используем sin как тестовую функцию
+            ys.add(Math.sin(i)); // sin as func
         }
 
-        // Замер Ньютона — построение полиномов
+        // time newton
         long startNewton = System.currentTimeMillis();
         for (int i = 0; i < count; i++) {
             InterpolatingPolynomial p = new InterpolatingPolynomial(xs, ys);
             p.interpolate(7.5);
         }
         long timeNewton = System.currentTimeMillis() - startNewton;
-        System.out.println("Время Ньютона (" + count + " полиномов): " + timeNewton + " мс");
+        System.out.println("Время Ньютона (" + count + " полиномов): " +(double) timeNewton/1000 + " c");
 
-        // Замер Лагранжа — построение полиномов
+        // time lag
         long startLagrange = System.currentTimeMillis();
         for (int i = 0; i < count; i++) {
             LagrangePolynomial p = new LagrangePolynomial(xs, ys);
             p.interpolate(7.5);
         }
         long timeLagrange = System.currentTimeMillis() - startLagrange;
-        System.out.println("Время Лагранжа (" + count + " полиномов): " + timeLagrange + " мс");
+        System.out.println("Время Лагранжа (" + count + " полиномов): " + (double)timeLagrange/1000 + " с");
 
-        // Замер добавления точки (Ньютон)
+
+        //Время добавления точек (Newton)
         long startAdd = System.currentTimeMillis();
-        InterpolatingPolynomial addTest = new InterpolatingPolynomial();
-        for (int i = 0; i <= degree; i++) {
-            addTest.addPoint(xs.get(i), ys.get(i));
-        }
-        for (int i = 0; i < count; i++) {
-            addTest.addPoint(degree + 1 + i, Math.sin(degree + 1 + i));
+        for (int i = 0; i < 25; i++) {
+            newton.addPoint(degree + 1 + i, Math.sin(degree + 1 + i));
         }
         long timeAdd = System.currentTimeMillis() - startAdd;
-        System.out.println("Время добавления " + count + " точек (Ньютон): " + timeAdd + " мс");
+        System.out.println("Время добавления " + count + " точек (Ньютон): " +timeAdd + " мс");
+
+
+        //Время добавления точек (Лагранж)
+        long startAdd1 = System.currentTimeMillis();
+        for (int i = 0; i < 25; i++) {
+            lagrange.addPoint(degree + 1 + i, Math.sin(degree + 1 + i));
+        }
+        long timeAdd1 = System.currentTimeMillis() - startAdd1;
+        System.out.println("Время добавления " + count + " точек (Лагранж): " +timeAdd1 + " мс");
     }
 }

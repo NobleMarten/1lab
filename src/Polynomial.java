@@ -2,7 +2,7 @@ import java.util.*;
 
 // Класс для представления полинома
 public class Polynomial {
-    private final List<Double> coefficients;
+    protected final List<Double> coefficients;
 
     // Конструктор по умолчанию — полином равный 0
     public Polynomial() {
